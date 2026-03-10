@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赫哲 · 那乃 — 界江两岸的活态遗产</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:#C0392B;--gold:#D4A843;--birch:#E8D5A3;--night:#0D1117;
+  --ink:#0a0d14;--slate:#1e2535;--cream:#F5EDD6;--russia:#1B3A6B;
+  --china:#8B1A1A;--ice:#A8C4D8;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--night);color:var(--cream);font-family:'Noto Serif SC',serif;overflow-x:hidden;cursor:none}
+
+/* CURSOR */
+.cursor{position:fixed;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:width .25s,height .25s}
+.cursor-ring{position:fixed;width:38px;height:38px;border:1px solid rgba(212,168,67,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .35s,height .35s,border-color .25s}
+.cursor.h{width:5px;height:5px}.cursor-ring.h{width:60px;height:60px;border-color:var(--gold)}
+
+/* PAGE TRANSITION */
+#pt{position:fixed;inset:0;z-index:5000;pointer-events:none;display:flex;flex-direction:column}
+.pt-strip{height:12.5%;background:var(--ink);transform:scaleX(0);transform-origin:left}
+.pt-strip:nth-child(even){transform-origin:right}
+#pt.in .pt-strip{transform:scaleX(1)}
+#pt.in .pt-strip:nth-child(1){transition:transform .35s 0s cubic-bezier(.76,0,.24,1)}
+#pt.in .pt-strip:nth-child(2){transition:transform .35s .04s cubic-bezier(.76,0,.24,1)}
+#pt.in .pt-strip:nth-child(3){transition:transform .35s .08s cubic-bezier(.76,0,.24,1)}
+#pt.in .pt-strip:nth-child(4){transition:transform .35s .12s cubic-bezier(.76,0,.24,1)}
+#pt.in .pt-strip:nth-child(5){transition:transform .35s .16s cubic-bezier(.76,0,.24,1)}
+#pt.in .pt-strip:nth-child(6){transition:transform .35s .20s cubic-bezier(.76,0,.24,1)}
+#pt.in .pt-strip:nth-child(7){transition:transform .35s .24s cubic-bezier(.76,0,.24,1)}
+#pt.in .pt-strip:nth-child(8){transition:transform .35s .28s cubic-bezier(.76,0,.24,1)}
+#pt.out .pt-strip{transform:scaleX(0)}
+#pt.out .pt-strip:nth-child(1){transition:transform .35s .28s cubic-bezier(.76,0,.24,1)}
+#pt.out .pt-strip:nth-child(2){transition:transform .35s .24s cubic-bezier(.76,0,.24,1)}
+#pt.out .pt-strip:nth-child(3){transition:transform .35s .20s cubic-bezier(.76,0,.24,1)}
+#pt.out .pt-strip:nth-child(4){transition:transform .35s .16s cubic-bezier(.76,0,.24,1)}
+#pt.out .pt-strip:nth-child(5){transition:transform .35s .12s cubic-bezier(.76,0,.24,1)}
+#pt.out .pt-strip:nth-child(6){transition:transform .35s .08s cubic-bezier(.76,0,.24,1)}
+#pt.out .pt-strip:nth-child(7){transition:transform .35s .04s cubic-bezier(.76,0,.24,1)}
+#pt.out .pt-strip:nth-child(8){transition:transform .35s 0s cubic-bezier(.76,0,.24,1)}
+
+/* LOADING */
+#loading{position:fixed;inset:0;z-index:4000;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s}
+#loading.hide{opacity:0;pointer-events:none}
+.ld-fish{font-size:2.5rem;animation:swim 2s ease-in-out infinite;margin-bottom:1.5rem}
+@keyframes swim{0%,100%{transform:translateX(-10px) rotate(-5deg)}50%{transform:translateX(10px) rotate(5deg)}}
+.ld-title{font-size:2rem;font-weight:900;letter-spacing:.35em;margin-bottom:2rem}
+.ld-title .cn{color:var(--red)}.ld-title .ru{color:var(--ice)}.ld-title .sep{color:var(--gold)}
+.ld-bar{width:240px;height:1px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:.6rem}
+.ld-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold),var(--ice));width:0%;transition:width 1.8s cubic-bezier(.4,0,.2,1)}
+.ld-pct{font-family:'Playfair Display',serif;font-size:.75rem;letter-spacing:.3em;color:var(--gold);opacity:.5}
+
+/* PARTICLES */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:pfloat linear infinite;opacity:0}
+@keyframes pfloat{0%{transform:translateY(100vh);opacity:0}10%{opacity:1}90%{opacity:.4}100%{transform:translateY(-10vh);opacity:0}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:1.2rem 3rem;display:flex;align-items:center;justify-content:space-between;transition:background .4s}
+nav.sc{background:rgba(10,13,20,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(212,168,67,.12)}
+.nav-logo{font-size:1rem;font-weight:700;color:var(--gold);letter-spacing:.15em;text-decoration:none;display:flex;align-items:center;gap:.5rem}
+.nav-pip{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:npulse 2s infinite}
+@keyframes npulse{0%,100%{box-shadow:0 0 0 0 rgba(212,168,67,.4)}50%{box-shadow:0 0 0 6px rgba(212,168,67,0)}}
+.nav-links{display:flex;list-style:none}
+.nav-links a{color:rgba(245,237,214,.45);text-decoration:none;font-size:.78rem;letter-spacing:.15em;padding:.4em 1em;position:relative;transition:color .3s}
+.nav-links a::after{content:'';position:absolute;bottom:-2px;left:1em;right:1em;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .3s cubic-bezier(.76,0,.24,1)}
+.nav-links a:hover{color:var(--cream)}.nav-links a:hover::after{transform:scaleX(1)}
+.nav-progress{position:absolute;bottom:0;left:0;height:1px;background:linear-gradient(90deg,var(--red),var(--gold),var(--ice));width:0%;transition:width .1s}
+
+/* COMMONS */
+.sl{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.8rem;letter-spacing:.4em;color:var(--gold);opacity:.7;margin-bottom:.6rem;display:block}
+.st{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;line-height:1.1;margin-bottom:1rem}
+.sb{font-size:.93rem;line-height:1.95;color:rgba(245,237,214,.6);max-width:560px}
+.ct{max-width:1200px;margin:0 auto;padding:0 3rem}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .9s ease,transform .9s ease}
+.reveal.left{transform:translateX(-32px)}.reveal.right{transform:translateX(32px)}.reveal.scale{transform:scale(.95)}
+.reveal.vis{opacity:1;transform:translate(0) scale(1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.gold{color:var(--gold)}.red{color:var(--red)}.ice{color:var(--ice)}
+section{padding:7rem 0}
+
+/* DOT NAV */
+.dot-nav{position:fixed;right:1.8rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.55rem;z-index:300}
+.dn-dot{width:6px;height:6px;border-radius:50%;border:1px solid rgba(212,168,67,.3);background:transparent;cursor:pointer;transition:background .3s,transform .3s;position:relative}
+.dn-dot.active{background:var(--gold);border-color:var(--gold);transform:scale(1.5)}
+.dn-dot::after{content:attr(data-label);position:absolute;right:calc(100% + .7rem);top:50%;transform:translateY(-50%);font-size:.6rem;letter-spacing:.1em;color:var(--gold);white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.dn-dot:hover::after{opacity:1}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden}
+.hero-half{display:flex;flex-direction:column;justify-content:center;padding:8rem 4rem 5rem;position:relative;overflow:hidden}
+.hero-half.cn{background:radial-gradient(ellipse 120% 80% at 10% 50%,rgba(139,26,26,.4),transparent 65%),linear-gradient(160deg,#1a0a0a,var(--night))}
+.hero-half.ru{background:radial-gradient(ellipse 120% 80% at 90% 50%,rgba(27,58,107,.45),transparent 65%),linear-gradient(200deg,#05101f,var(--night))}
+.hero-half.cn::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cellipse cx='40' cy='80' rx='40' ry='28' fill='none' stroke='rgba%28192%2C57%2C43%2C.06%29' stroke-width='1'/%3E%3Cellipse cx='40' cy='52' rx='40' ry='28' fill='none' stroke='rgba%28192%2C57%2C43%2C.06%29' stroke-width='1'/%3E%3C/svg%3E")}
+.hero-half.ru::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(92deg,transparent,transparent 42px,rgba(168,196,216,.04) 42px,rgba(168,196,216,.04) 44px)}
+.hero-div{position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(to bottom,transparent 5%,rgba(212,168,67,.6) 30%,rgba(212,168,67,1) 50%,rgba(212,168,67,.6) 70%,transparent 95%);z-index:5;transform:translateX(-50%)}
+.hero-gem{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:6;width:34px;height:34px;border:1px solid rgba(212,168,67,.5);background:var(--night);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:1rem}
+.hero-eyebrow{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.82rem;letter-spacing:.4em;color:var(--gold);opacity:.7;margin-bottom:1.2rem;animation:fadeUp .9s ease both}
+.hero-name{font-size:clamp(3.5rem,7vw,6.5rem);font-weight:900;line-height:.95;margin-bottom:.3em;animation:fadeUp .9s .15s ease both}
+.hero-half.cn .hero-name{color:var(--red)}
+.hero-half.ru .hero-name{color:var(--ice);text-align:right}
+.hero-roman{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;color:var(--gold);margin-bottom:1.5rem;animation:fadeUp .9s .25s ease both}
+.hero-half.ru .hero-roman{text-align:right}
+.hero-desc{font-size:.88rem;line-height:1.9;color:rgba(245,237,214,.55);max-width:300px;margin-bottom:2.5rem;animation:fadeUp .9s .35s ease both}
+.hero-half.ru .hero-desc{margin-left:auto;text-align:right}
+.hero-chips{display:flex;flex-wrap:wrap;gap:.5rem;animation:fadeUp .9s .45s ease both}
+.hero-half.ru .hero-chips{justify-content:flex-end}
+.chip{font-size:.68rem;letter-spacing:.12em;padding:.3em .9em;border:1px solid currentColor;line-height:1.4}
+.hero-half.cn .chip{color:rgba(192,57,43,.6)}.hero-half.ru .chip{color:rgba(168,196,216,.6)}
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:rgba(212,168,67,.4);font-size:.65rem;letter-spacing:.3em;z-index:10;animation:fadeUp 1s 1.2s ease both}
+.scroll-track{width:1px;height:56px;overflow:hidden}
+.scroll-fill{width:100%;height:100%;background:linear-gradient(to bottom,rgba(212,168,67,.6),transparent);animation:sdrop 2s 1.5s ease infinite}
+@keyframes sdrop{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+
+/* INTRO QUOTE */
+.intro-q{padding:6rem 0;background:linear-gradient(180deg,var(--night),#0a0e17);text-align:center;position:relative;overflow:hidden}
+.intro-q::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(212,168,67,.04),transparent)}
+.q-body{font-size:clamp(1.2rem,2.5vw,1.9rem);line-height:1.75;color:var(--cream);max-width:780px;margin:0 auto 1.5rem;position:relative;font-weight:300}
+.q-body strong{color:var(--gold);font-weight:600}
+.q-attr{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.95rem;color:var(--gold);opacity:.55}
+
+/* TIMELINE */
+.tl-sec{background:#0a0e17;overflow:hidden}
+.tl-hdr{margin-bottom:5rem}
+.tl-wrap{position:relative;max-width:1000px;margin:0 auto}
+.tl-axis{position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(212,168,67,.25) 8%,rgba(212,168,67,.25) 92%,transparent);transform:translateX(-50%)}
+.tl-item{display:grid;grid-template-columns:1fr 56px 1fr;margin-bottom:3.5rem;align-items:center}
+.tl-content{padding:0 2.5rem}
+.tl-content.r{text-align:right}
+.tl-node{display:flex;flex-direction:column;align-items:center;gap:.4rem;z-index:2}
+.tl-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--gold);background:var(--ink);transition:background .3s}
+.tl-item:hover .tl-dot{background:var(--gold)}
+.tl-year{font-family:'Playfair Display',serif;font-size:.72rem;color:var(--gold);letter-spacing:.1em;white-space:nowrap;opacity:.7}
+.ev-tag{display:inline-block;font-size:.65rem;letter-spacing:.18em;padding:.2em .65em;border:1px solid currentColor;margin-bottom:.5rem}
+.cnt{color:rgba(192,57,43,.7)}.rut{color:rgba(168,196,216,.7)}.bot{color:rgba(212,168,67,.7)}
+.tl-title{font-size:1rem;font-weight:700;margin-bottom:.35rem;line-height:1.3}
+.tl-txt{font-size:.8rem;line-height:1.8;color:rgba(245,237,214,.5)}
+
+/* PEOPLES */
+.pp-sec{background:var(--ink)}
+.pp-grid{display:grid;grid-template-columns:1fr 1fr;max-width:1200px;margin:4rem auto 0}
+.pcard{padding:3.5rem;position:relative;overflow:hidden;transition:transform .5s cubic-bezier(.23,1,.32,1)}
+.pcard:hover{transform:translateY(-8px)}
+.pcard.cn{border:1px solid rgba(192,57,43,.18);border-right:none;background:linear-gradient(145deg,rgba(139,26,26,.1),transparent 70%)}
+.pcard.ru{border:1px solid rgba(27,58,107,.3);background:linear-gradient(215deg,rgba(27,58,107,.1),transparent 70%)}
+.pico{font-size:3rem;display:block;margin-bottom:1.5rem}
+.pflag{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}
+.fpip{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.cn .fpip{background:var(--red);box-shadow:0 0 6px var(--red)}.ru .fpip{background:var(--ice);box-shadow:0 0 6px var(--ice)}
+.flab{font-size:.7rem;letter-spacing:.25em;opacity:.45}
+.pname{font-size:clamp(2rem,4vw,2.8rem);font-weight:900;line-height:1;margin-bottom:.2em}
+.cn .pname{color:var(--red)}.ru .pname{color:var(--ice)}
+.proman{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.95rem;color:var(--gold);margin-bottom:1.2rem;opacity:.85}
+.pdesc{font-size:.88rem;line-height:1.9;color:rgba(245,237,214,.6);margin-bottom:2rem}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.06)}
+.snum{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--gold);display:block}
+.slab{font-size:.65rem;letter-spacing:.08em;opacity:.4;margin-top:.1rem}
+
+/* HERITAGE */
+.ht-sec{background:#090d13}
+.htabs{display:flex;gap:0;margin-top:2.5rem;border-bottom:1px solid rgba(255,255,255,.07)}
+.htab{background:none;border:none;color:rgba(245,237,214,.3);font-family:'Noto Serif SC',serif;font-size:.82rem;letter-spacing:.15em;padding:.8rem 1.8rem;cursor:pointer;position:relative;transition:color .3s}
+.htab::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transition:transform .4s cubic-bezier(.76,0,.24,1)}
+.htab.ac{color:var(--cream)}.htab.ac::after{transform:scaleX(1)}
+.hpanel{display:none}.hpanel.ac{display:block;animation:panIn .5s ease}
+@keyframes panIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:3rem}
+.hcard{position:relative;overflow:hidden;aspect-ratio:3/4;cursor:pointer;background:var(--slate)}
+.hcard.wide{grid-column:span 2;aspect-ratio:16/9}
+.hcard-bg{position:absolute;inset:0;font-size:10rem;display:flex;align-items:center;justify-content:center;opacity:.09;transition:transform .8s cubic-bezier(.23,1,.32,1),opacity .5s;user-select:none}
+.hcard:hover .hcard-bg{transform:scale(1.15) rotate(4deg);opacity:.16}
+.hcard-col{position:absolute;inset:0;opacity:.15}
+.hcard-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(9,13,19,.98) 0%,rgba(9,13,19,.55) 55%,rgba(9,13,19,.05) 100%)}
+.hcard-body{position:absolute;bottom:0;left:0;right:0;padding:1.8rem}
+.htag{display:inline-block;font-size:.65rem;letter-spacing:.18em;padding:.2em .65em;border:1px solid currentColor;margin-bottom:.6rem}
+.htag.cn{color:rgba(192,57,43,.75)}.htag.ru{color:rgba(168,196,216,.75)}.htag.bo{color:rgba(212,168,67,.75)}
+.hctit{font-size:1.35rem;font-weight:900;margin-bottom:.3rem;line-height:1.2}
+.hcen{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.82rem;color:var(--gold);margin-bottom:.6rem;opacity:.8}
+.hcdesc{font-size:.8rem;line-height:1.75;color:rgba(245,237,214,.55);max-height:0;overflow:hidden;opacity:0;transition:max-height .5s ease,opacity .4s .1s}
+.hcard:hover .hcdesc{max-height:130px;opacity:1}
+
+/* STORIES */
+.story-sec{position:relative;overflow:hidden;background:var(--night)}
+.story-block{min-height:75vh;display:flex;align-items:center;position:relative;padding:5rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.story-bg-word{position:absolute;font-size:clamp(8rem,18vw,16rem);font-weight:900;opacity:.025;line-height:1;pointer-events:none;white-space:nowrap}
+.story-block:nth-child(1) .story-bg-word{color:var(--red);right:-2rem;top:15%}
+.story-block:nth-child(2) .story-bg-word{color:var(--ice);left:-2rem;top:10%}
+.story-block:nth-child(3) .story-bg-word{color:var(--gold);right:5%;top:5%}
+.story-txt{max-width:540px;position:relative;z-index:2}
+.story-num{font-family:'Playfair Display',serif;font-size:5rem;font-weight:700;opacity:.08;line-height:1;position:absolute;top:-1.5rem;left:-1rem}
+.story-tag{font-size:.72rem;letter-spacing:.25em;padding:.25em .8em;border:1px solid currentColor;display:inline-block;margin-bottom:1rem}
+.story-h{font-size:clamp(1.6rem,3.5vw,2.5rem);font-weight:900;line-height:1.15;margin-bottom:1rem}
+.story-p{font-size:.9rem;line-height:2;color:rgba(245,237,214,.6)}
+.story-divider{width:40px;height:1px;background:var(--gold);margin:1.2rem 0;opacity:.5}
+
+/* DATA */
+.data-sec{background:#080c12}
+.data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:4rem}
+.dcard{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);padding:2.5rem;position:relative;overflow:hidden;transition:border-color .3s,background .3s}
+.dcard:hover{border-color:rgba(212,168,67,.2);background:rgba(212,168,67,.02)}
+.dcard-label{font-size:.7rem;letter-spacing:.25em;opacity:.4;margin-bottom:1rem}
+.dcard-big{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:700;line-height:1;margin-bottom:.4rem;color:var(--gold)}
+.dcard-sub{font-size:.82rem;color:rgba(245,237,214,.5);line-height:1.6}
+.dbar{height:3px;background:rgba(255,255,255,.05);margin-top:1.5rem;overflow:hidden;border-radius:2px}
+.dbar-fill{height:100%;border-radius:2px;width:0%;transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+
+/* MAP */
+.map-sec{background:var(--ink)}
+.map-wrap{display:grid;grid-template-columns:1fr 380px;gap:3rem;align-items:start;margin-top:4rem}
+.map-visual{position:relative;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.map-visual svg{width:100%;height:auto;display:block}
+.ml-item{border-bottom:1px solid rgba(255,255,255,.06);padding:1.5rem 0;cursor:pointer;transition:padding-left .3s;position:relative}
+.ml-item:hover{padding-left:.6rem}
+.ml-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold)}
+.ml-flag{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.ml-pip{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ml-ctry{font-size:.68rem;letter-spacing:.2em;opacity:.4}
+.ml-name{font-size:1rem;font-weight:700;margin-bottom:.3rem}
+.ml-desc{font-size:.78rem;line-height:1.7;color:rgba(245,237,214,.45)}
+
+/* COMPARE */
+.cmp-sec{background:linear-gradient(180deg,var(--night),#090d13)}
+.cmp-head{display:grid;grid-template-columns:2fr 1fr 1fr;border-bottom:1px solid rgba(212,168,67,.25)}
+.ch-cell{padding:1.2rem 1.5rem;font-size:.75rem;letter-spacing:.2em}
+.ch-cell.c{color:var(--red)}.ch-cell.r{color:var(--ice)}
+.cmp-row{display:grid;grid-template-columns:2fr 1fr 1fr;border-bottom:1px solid rgba(255,255,255,.04);transition:background .2s}
+.cmp-row:hover{background:rgba(255,255,255,.015)}
+.cr-cell{padding:1.1rem 1.5rem;font-size:.85rem;line-height:1.7;color:rgba(245,237,214,.55)}
+.cr-cell.label{color:var(--cream);font-weight:600;font-size:.88rem;border-right:1px solid rgba(255,255,255,.04)}
+.cr-cell.cv{color:rgba(192,57,43,.8);border-right:1px solid rgba(255,255,255,.04)}
+.cr-cell.rv{color:rgba(168,196,216,.8)}
+
+/* FIVE RINGS */
+.model-sec{background:var(--ink)}
+.rings{max-width:900px;margin:4rem auto 0;display:flex;flex-direction:column;gap:2px}
+.ring-row{display:grid;grid-template-columns:56px 1fr;border:1px solid rgba(255,255,255,.05);cursor:pointer;transition:border-color .3s;overflow:hidden}
+.ring-row:hover,.ring-row.op{border-color:rgba(212,168,67,.25);background:rgba(212,168,67,.02)}
+.ring-n{display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--gold);border-right:1px solid rgba(255,255,255,.05);transition:opacity .3s;opacity:.25;padding:1.5rem .5rem}
+.ring-row:hover .ring-n,.ring-row.op .ring-n{opacity:1}
+.ring-body{padding:1.5rem 2rem}
+.ring-top{display:flex;align-items:center;gap:.8rem}
+.ring-title{font-size:1rem;font-weight:700}
+.ring-badge{font-size:.65rem;letter-spacing:.15em;padding:.2em .65em;background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.25);color:var(--gold);font-weight:400}
+.ring-desc{font-size:.85rem;line-height:1.8;color:rgba(245,237,214,.5);max-height:0;overflow:hidden;opacity:0;transition:max-height .45s ease,opacity .35s,padding-top .35s}
+.ring-row.op .ring-desc{max-height:200px;opacity:1;padding-top:.8rem}
+
+/* MEDIA */
+.media-sec{background:#080c12}
+.media-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-top:4rem}
+.mcard{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);padding:2rem;transition:border-color .3s,transform .4s}
+.mcard:hover{border-color:rgba(212,168,67,.2);transform:translateY(-3px)}
+.mcard-icon{font-size:2rem;margin-bottom:1rem;display:block}
+.mcard-title{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.mcard-desc{font-size:.82rem;line-height:1.8;color:rgba(245,237,214,.5)}
+.mcard-examples{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}
+.mex{font-size:.68rem;padding:.25em .7em;background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.15);color:var(--gold);letter-spacing:.05em}
+
+/* CONCLUSION */
+.conc-sec{background:linear-gradient(180deg,#090d13,var(--ink));text-align:center;position:relative;overflow:hidden}
+.conc-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(212,168,67,.04),transparent)}
+.conc-txt{font-size:clamp(1rem,2vw,1.15rem);line-height:2;color:rgba(245,237,214,.6);max-width:760px;margin:2rem auto 3rem;text-align:left}
+.conc-cta{background:none;border:1px solid rgba(212,168,67,.4);color:var(--gold);font-family:'Noto Serif SC',serif;font-size:.8rem;letter-spacing:.2em;padding:.7em 2.2em;cursor:pointer;transition:background .3s,color .3s}
+.conc-cta:hover{background:var(--gold);color:var(--ink)}
+
+/* FOOTER */
+footer{background:#060a0f;border-top:1px solid rgba(212,168,67,.1);padding:4rem 0 2rem}
+.ft-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;max-width:1100px;margin:0 auto 3rem;padding:0 3rem}
+.ft-name{font-size:1.8rem;font-weight:900;margin-bottom:.3rem}
+.ft-name .cn{color:var(--red)}.ft-name .ru{color:var(--ice)}.ft-name .sep{color:var(--gold)}
+.ft-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:var(--gold);opacity:.6;margin-bottom:1rem}
+.ft-desc{font-size:.8rem;line-height:1.8;color:rgba(245,237,214,.35)}
+.ft-head{font-size:.72rem;letter-spacing:.25em;color:var(--gold);opacity:.6;margin-bottom:1rem}
+.ft-links{list-style:none;display:flex;flex-direction:column;gap:.6rem}
+.ft-links li{font-size:.8rem;color:rgba(245,237,214,.35);cursor:pointer;transition:color .2s}
+.ft-links li:hover{color:var(--cream)}
+.ft-bot{max-width:1100px;margin:0 auto;padding:2rem 3rem 0;border-top:1px solid rgba(255,255,255,.04);display:flex;justify-content:space-between;font-size:.72rem;color:rgba(245,237,214,.2);letter-spacing:.08em}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}.hero-div,.hero-gem{display:none}
+  .hero-half.ru .hero-name,.hero-half.ru .hero-roman,.hero-half.ru .hero-desc{text-align:left}
+  .hero-half.ru .hero-chips{justify-content:flex-start}.hero-half.ru .hero-desc{margin-left:0}
+  .hero-half{padding:5rem 2rem 4rem}
+  .pp-grid,.map-wrap{grid-template-columns:1fr}
+  .pcard.cn{border-right:1px solid rgba(192,57,43,.18)}
+  .hgrid{grid-template-columns:1fr}.hcard.wide{grid-column:span 1;aspect-ratio:4/3}
+  .data-grid{grid-template-columns:1fr 1fr}.media-grid{grid-template-columns:1fr}
+  .ft-grid{grid-template-columns:1fr;gap:2rem}.ft-bot{flex-direction:column;gap:.5rem}
+  .dot-nav{display:none}.nav{padding:1rem 1.5rem}.ct{padding:0 1.5rem}
+  .tl-item{grid-template-columns:1fr 40px 1fr}
+  .cmp-head{display:none}.cmp-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curR"></div>
+
+<div id="pt">
+  <div class="pt-strip"></div><div class="pt-strip"></div>
+  <div class="pt-strip"></div><div class="pt-strip"></div>
+  <div class="pt-strip"></div><div class="pt-strip"></div>
+  <div class="pt-strip"></div><div class="pt-strip"></div>
+</div>
+
+<div id="loading">
+  <div class="ld-fish">🐟</div>
+  <div class="ld-title"><span class="cn">赫哲</span><span class="sep"> · </span><span class="ru">那乃</span></div>
+  <div class="ld-bar"><div class="ld-fill" id="lf"></div></div>
+  <div class="ld-pct" id="lp">0%</div>
+</div>
+
+<div id="particles"></div>
+
+<div class="dot-nav" id="dotNav">
+  <div class="dn-dot active" data-target="hero" data-label="首屏"></div>
+  <div class="dn-dot" data-target="tl" data-label="历史脉络"></div>
+  <div class="dn-dot" data-target="pp" data-label="民族溯源"></div>
+  <div class="dn-dot" data-target="ht" data-label="非遗谱系"></div>
+  <div class="dn-dot" data-target="st" data-label="文化故事"></div>
+  <div class="dn-dot" data-target="dt" data-label="数据图鉴"></div>
+  <div class="dn-dot" data-target="mp" data-label="地理分布"></div>
+  <div class="dn-dot" data-target="cm" data-label="中俄对比"></div>
+  <div class="dn-dot" data-target="mdl" data-label="发展模型"></div>
+  <div class="dn-dot" data-target="med" data-label="传播生态"></div>
+</div>
+
+<nav id="nav">
+  <a class="nav-logo" href="#hero"><div class="nav-pip"></div>赫哲 · 那乃</a>
+  <ul class="nav-links">
+    <li><a href="#tl">历史</a></li>
+    <li><a href="#pp">民族</a></li>
+    <li><a href="#ht">非遗</a></li>
+    <li><a href="#st">故事</a></li>
+    <li><a href="#cm">对比</a></li>
+    <li><a href="#mdl">模型</a></li>
+    <li><a href="#med">传播</a></li>
+  </ul>
+  <div class="nav-progress" id="navProg"></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-half cn">
+    <p class="hero-eyebrow">CHINA · 中国黑龙江</p>
+    <h1 class="hero-name">赫哲族</h1>
+    <p class="hero-roman">Hezhe People</p>
+    <p class="hero-desc">世居三江之畔，以鱼皮为衣，以伊玛堪为史，渔猎与萨满信仰编织成独一无二的文化图腾。</p>
+    <div class="hero-chips">
+      <span class="chip">鱼皮工艺</span><span class="chip">伊玛堪</span>
+      <span class="chip">萨满文化</span><span class="chip">叉草球</span>
+    </div>
+  </div>
+  <div class="hero-div"><div class="hero-gem">·</div></div>
+  <div class="hero-half ru">
+    <p class="hero-eyebrow">RUSSIA · 俄罗斯远东</p>
+    <h1 class="hero-name">那乃族</h1>
+    <p class="hero-roman">Nanai People</p>
+    <p class="hero-desc">沿阿穆尔河而居，桦皮为器，那尼歌声回荡，雪橇驰骋，以社区自治守护同源的古老记忆。</p>
+    <div class="hero-chips">
+      <span class="chip">桦皮工艺</span><span class="chip">那尼合唱</span>
+      <span class="chip">传统雪橇</span><span class="chip">渔夫节庆</span>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>SCROLL</span>
+    <div class="scroll-track"><div class="scroll-fill"></div></div>
+  </div>
+</section>
+
+<!-- INTRO QUOTE -->
+<div class="intro-q">
+  <p class="q-body reveal">赫哲与那乃，是<strong>同一条江</strong>孕育的两种文明。政治的边界分割了土地，却分割不了<strong>鱼皮的纹路</strong>、<strong>萨满的鼓声</strong>，以及那流淌在血脉深处的<strong>江河记忆</strong>。</p>
+  <p class="q-attr reveal">— 文旅融合视角下的跨境民族非遗研究</p>
+</div>
+
+<!-- TIMELINE -->
+<section class="tl-sec" id="tl">
+  <div class="ct">
+    <div class="tl-hdr">
+      <span class="sl reveal">HISTORY · 历史脉络</span>
+      <h2 class="st reveal">从江边猎火<br>到数字直播间</h2>
+      <p class="sb reveal">一个民族文化的生命史，横跨数百年的渔猎文明与现代文旅转型。</p>
+    </div>
+    <div class="tl-wrap">
+      <div class="tl-axis"></div>
+      <div class="tl-item reveal">
+        <div class="tl-content r"><span class="ev-tag bot">共同起源</span><p class="tl-title">同源民族的形成</p><p class="tl-txt">赫哲族与那乃族共同源于黑龙江、乌苏里江流域的渔猎民族，形成了高度相似的萨满信仰体系与物质文化传统，鱼皮与桦皮工艺在两族生活中同步发展。</p></div>
+        <div class="tl-node"><div class="tl-dot"></div><div class="tl-year">17世纪</div></div>
+        <div class="tl-content"></div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-content"></div>
+        <div class="tl-node"><div class="tl-dot"></div><div class="tl-year">1860年</div></div>
+        <div class="tl-content"><span class="ev-tag bot">地缘分界</span><p class="tl-title">《北京条约》与民族分隔</p><p class="tl-txt">中俄《北京条约》签订后，同源的渔猎民族被划分在两个国家治理体系下，开始了差异化的文化演变历程，同一文化谱系在不同制度下演化出各自的传承逻辑。</p></div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-content r"><span class="ev-tag cnt">中国</span><p class="tl-title">赫哲族非遗保护启动</p><p class="tl-txt">中国开始系统性整理赫哲族文化遗产，伊玛堪说唱、鱼皮工艺等被列入国家级非物质文化遗产保护名录，开启政府主导的保护路径。</p></div>
+        <div class="tl-node"><div class="tl-dot"></div><div class="tl-year">2000s</div></div>
+        <div class="tl-content"><span class="ev-tag rut">俄罗斯</span><p class="tl-title">那乃族文化教育体系建立</p><p class="tl-txt">哈巴罗夫斯克边疆区推进那乃族文化进学校，建立社区文化馆，以建制化方式保障非遗在族群内部的代际传递，形成社区自治传承体系。</p></div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-content r"><span class="ev-tag bot">人类非遗</span><p class="tl-title">伊玛堪列入UNESCO名录</p><p class="tl-txt">赫哲族伊玛堪说唱艺术被联合国教科文组织列入人类非物质文化遗产代表作名录，引发国际社会对这一濒危民族文化的广泛关注。</p></div>
+        <div class="tl-node"><div class="tl-dot"></div><div class="tl-year">2011</div></div>
+        <div class="tl-content"></div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-content"></div>
+        <div class="tl-node"><div class="tl-dot"></div><div class="tl-year">2022</div></div>
+        <div class="tl-content"><span class="ev-tag cnt">中国政策</span><p class="tl-title">冰雪旅游战略全面推进</p><p class="tl-txt">北京冬奥会后，"三亿人参与冰雪运动"战略落地，为赫哲族冰雪体育与非遗文旅深度融合提供了历史契机，开创跨境冰雪民族旅游新模式。</p></div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-content r"><span class="ev-tag cnt">直播经济</span><p class="tl-title">东方甄选走进抚远</p><p class="tl-txt">东方甄选直播团队走进赫哲族聚居地，将鱼皮工艺与渔猎文化推送给全国数百万观众，开创了"直播 + 非遗 + 文旅"融合的电商新模式。</p></div>
+        <div class="tl-node"><div class="tl-dot"></div><div class="tl-year">2023</div></div>
+        <div class="tl-content"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PEOPLES -->
+<section class="pp-sec" id="pp">
+  <div class="ct">
+    <span class="sl reveal">ORIGIN · 民族溯源</span>
+    <h2 class="st reveal">同源异土，<br>一脉相连</h2>
+    <p class="sb reveal">赫哲族与那乃族是世居于黑龙江、乌苏里江流域的同源民族，因19世纪中叶的地缘政治变迁而分隔于中俄两侧，却在渔猎文化、萨满信仰与手工技艺上保持高度的文化同源性。</p>
+  </div>
+  <div class="pp-grid">
+    <div class="pcard cn reveal left">
+      <span class="pico">🐟</span>
+      <div class="pflag"><div class="fpip"></div><span class="flab">CHINA · 中国</span></div>
+      <h3 class="pname">赫哲族</h3>
+      <p class="proman">Hezhe People</p>
+      <p class="pdesc">赫哲族是中国人口最少的民族之一，主要聚居于黑龙江省同江、饶河、抚远三地。以渔猎为传统生计，世代与三江交汇之地为伴，形成了以鱼皮文化为核心的独特文明体系。近年来，赫哲族非遗在文旅融合政策推动下，正从濒危记忆转化为边疆振兴的文化资产。</p>
+      <div class="pstats">
+        <div><span class="snum">~5,000</span><p class="slab">现有人口</p></div>
+        <div><span class="snum">三江</span><p class="slab">聚居流域</p></div>
+        <div><span class="snum">国遗</span><p class="slab">伊玛堪入选</p></div>
+      </div>
+    </div>
+    <div class="pcard ru reveal right">
+      <span class="pico">🌿</span>
+      <div class="pflag"><div class="fpip"></div><span class="flab">RUSSIA · 俄罗斯</span></div>
+      <h3 class="pname">那乃族</h3>
+      <p class="proman">Nanai People</p>
+      <p class="pdesc">那乃族（Nanai）分布于俄罗斯远东哈巴罗夫斯克边疆区，沿阿穆尔河两岸聚居，与赫哲族共享同一文化谱系。桦皮工艺、那尼合唱与传统雪橇文化是其文化标识。俄罗斯路径侧重社区自治与建制化教育，形成与中国截然不同却互为补充的传承逻辑。</p>
+      <div class="pstats">
+        <div><span class="snum">~12,000</span><p class="slab">现有人口</p></div>
+        <div><span class="snum">阿穆尔</span><p class="slab">沿河聚居</p></div>
+        <div><span class="snum">社区</span><p class="slab">自治传承</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HERITAGE -->
+<section class="ht-sec" id="ht">
+  <div class="ct">
+    <span class="sl reveal">HERITAGE · 非遗谱系</span>
+    <h2 class="st reveal">物质遗产与表演艺术</h2>
+    <p class="sb reveal">从宗教器物到文化符号，从祭祀仪式到剧场演出——非遗在现代语境中完成了意义的再生产。</p>
+    <div class="htabs">
+      <button class="htab ac" onclick="swTab('mat',this)">物质非遗</button>
+      <button class="htab" onclick="swTab('per',this)">表演艺术</button>
+      <button class="htab" onclick="swTab('fes',this)">节庆体系</button>
+      <button class="htab" onclick="swTab('ice',this)">冰雪体育</button>
+    </div>
+  </div>
+  <div class="hpanel ac" id="tab-mat">
+    <div class="ct"><div class="hgrid">
+      <div class="hcard wide">
+        <div class="hcard-bg">🐟</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(139,26,26,.3),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag cn">中国 · 赫哲族 · 国家级非遗</span><h3 class="hctit">鱼皮工艺</h3><p class="hcen">Fish Skin Craft · 从江神馈赠到文旅符号</p><p class="hcdesc">传统鱼皮衣缝制时不得破坏鱼鳞天然纹路，被视为江神馈赠与生命力量的绵延。如今，鱼皮画、鱼皮服饰已从宗教器物转化为文旅市场的文化社交筹码，在抖音直播间焕发新生。双鱼纹、云水纹等图腾符号重组为现代艺术装置，完成从信仰叙事到视觉消费的跨越。</p></div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-bg">🌿</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(27,58,107,.3),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag ru">俄罗斯 · 那乃族</span><h3 class="hctit">桦皮文明</h3><p class="hcen">Birch Bark Craft</p><p class="hcdesc">白桦树被视为母亲树，桦皮摇篮象征生命开端，桦皮棺椁象征终结。桦皮器皿以压印镂刻著称，符合现代极简审美，已成为国际文创市场热门品类。</p></div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-bg">🧵</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(139,26,26,.2),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag cn">中国 · 赫哲族</span><h3 class="hctit">刺绣与纹样</h3><p class="hcen">Traditional Embroidery</p><p class="hcdesc">双鱼纹、云水纹等赫哲族图腾符号从传统服饰中提取，重组为具有现代审美冲击力的艺术装置，实现从功能性禁锢到文化消费符号的意义置换。</p></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="hpanel" id="tab-per">
+    <div class="ct"><div class="hgrid">
+      <div class="hcard wide">
+        <div class="hcard-bg">🎶</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(212,168,67,.2),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag bo">UNESCO 人类非遗 · 2011年入选</span><h3 class="hctit">伊玛堪</h3><p class="hcen">Yimakan · 无文字民族的活态史诗</p><p class="hcdesc">伊玛堪是赫哲族无文字民族的活态档案馆，传统上在江边火堆旁即兴说唱，是族群历史与灵魂共鸣的载体。如今正从纯粹的听觉叙事转向融入光影与舞美的剧场化演出，在削弱叙事完整性的同时，成功树立了族群文化对外的认知标志。</p></div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-bg">💃</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(139,26,26,.3),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag cn">中国 · 赫哲族</span><h3 class="hctit">萨满舞</h3><p class="hcen">Shaman Dance</p><p class="hcdesc">原带有禁忌色彩的萨满仪式舞蹈，被重新整编为互动性强的民族演出，从敬神功能转换为娱人功能，成为文旅节庆的核心表演项目。</p></div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-bg">🎵</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(27,58,107,.3),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag ru">俄罗斯 · 那乃族</span><h3 class="hctit">那尼合唱团</h3><p class="hcen">Nanai Choir</p><p class="hcdesc">专业民族歌舞团体，在阿穆尔河游船与城市剧场的标准化演出中，将民族音乐节奏转化为可交易的文化服务，展现俄罗斯路径的艺术职业化特质。</p></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="hpanel" id="tab-fes">
+    <div class="ct"><div class="hgrid">
+      <div class="hcard wide">
+        <div class="hcard-bg">🎪</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(139,26,26,.25),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag cn">中国 · 赫哲族传统节庆</span><h3 class="hctit">乌日贡大会</h3><p class="hcen">Wurigong Festival · 渔猎技艺的节庆重生</p><p class="hcdesc">赫哲族最重要的传统节日，通过整合叉草球、射箭等传统竞技项目，将古老的渔猎技艺转化为参与体验感强的体育旅游产品。与同江冰雪旅游文化节联动，构建民族文化与现代旅游经济协同的完整节庆体系。</p></div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-bg">⛵</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(27,58,107,.3),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag ru">俄罗斯 · 那乃族</span><h3 class="hctit">渔夫日</h3><p class="hcen">Fisherman's Day</p><p class="hcdesc">与乌日贡大会形成跨境互补的文旅节点，借助专业化民间舞团在阿穆尔河游船上进行文化展演，体现社区自治的传承逻辑与原真性保护。</p></div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-bg">❄️</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(168,196,216,.15),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag bo">跨境协作 · 冰雪节庆</span><h3 class="hctit">同江冰雪文化节</h3><p class="hcen">Ice & Snow Festival</p><p class="hcdesc">以体育为依托、文化为内核，关联交通与冬捕服务的复合型产业集群，是冰雪体育与非遗传统融合的典型案例，也是中俄跨境协作的重要文旅接口。</p></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="hpanel" id="tab-ice">
+    <div class="ct"><div class="hgrid">
+      <div class="hcard wide">
+        <div class="hcard-bg">🛷</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(168,196,216,.2),rgba(27,58,107,.2),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag bo">中俄跨境合作 · 冰雪体育</span><h3 class="hctit">那乃传统雪橇</h3><p class="hcen">Traditional Sled Racing · 极地渔猎的现代竞技转化</p><p class="hcdesc">那乃族传统雪橇作为极地域的生存遗存，独特的木质结构与动物美学具有极强市场吸引力。与赫哲族叉草球、射草靶等竞技项目深度融合，可打造界江冰雪民族运动会，开发传统雪橇穿越赛与冰上渔猎体验赛，实现文化价值向体育产业价值的跨时空转化。</p></div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-bg">🎯</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(139,26,26,.3),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag cn">中国 · 赫哲族竞技</span><h3 class="hctit">叉草球 · 射草靶</h3><p class="hcen">Traditional Sports</p><p class="hcdesc">赫哲族传统渔猎竞技项目，在乌日贡大会中展演，通过标准化竞技包装，将原始的生存技能转化为现代体育旅游产品，吸引游客深度体验民族文化。</p></div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-bg">🏔️</div>
+        <div class="hcard-col" style="background:linear-gradient(135deg,rgba(168,196,216,.2),transparent)"></div>
+        <div class="hcard-grad"></div>
+        <div class="hcard-body"><span class="htag bo">中俄 · 冬捕文化</span><h3 class="hctit">冬季凿冰捕鱼</h3><p class="hcen">Ice Fishing Heritage</p><p class="hcdesc">赫哲那乃两族共同的冬季渔猎传统，已成为冰雪旅游的沉浸体验项目。游客可亲身参与凿冰、撒网、拉网全过程，感受渔猎文明的原始魅力。</p></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- STORIES -->
+<section class="story-sec" id="st">
+  <div class="ct" style="padding-bottom:3rem">
+    <span class="sl reveal">STORIES · 文化故事</span>
+    <h2 class="st reveal">器物背后的<br>生命叙事</h2>
+  </div>
+  <div class="story-block">
+    <div class="story-bg-word">鱼皮</div>
+    <div class="ct"><div class="story-txt reveal">
+      <div class="story-num">01</div>
+      <span class="story-tag" style="color:rgba(192,57,43,.7)">鱼皮 · 从神圣到世俗</span>
+      <div class="story-divider"></div>
+      <h3 class="story-h">一件鱼皮衣，<br>是给江神的献祭</h3>
+      <p class="story-p">赫哲族的鱼皮衣从不是简单的御寒工具——每一片鱼鳞必须保持天然纹路，因为那是江神生命力量的所在。萨满神服上的每一片鱼皮贴画，都是对族群守护神的献祭与尊崇。<br><br>当这件圣物进入文旅市场，它成为《时尚芭莎》镜头前的艺术品，成为抖音直播间里的限量非遗文创，完成了从神圣到世俗、从生存工具到文化社交筹码的意义迁移。</p>
+    </div></div>
+  </div>
+  <div class="story-block">
+    <div class="story-bg-word">桦皮</div>
+    <div class="ct"><div class="story-txt reveal" style="margin-left:auto">
+      <div class="story-num" style="right:0;left:auto">02</div>
+      <span class="story-tag" style="color:rgba(168,196,216,.7)">桦皮 · 生命周期的容器</span>
+      <div class="story-divider"></div>
+      <h3 class="story-h">桦皮摇篮到桦皮棺椁，<br>白桦是母亲树</h3>
+      <p class="story-p">那乃族人相信白桦树是母亲树，是祖灵栖居之所。桦皮摇篮迎接新生，桦皮棺椁送别亡者——一棵树，完整地承载了一个人的生命轮回。<br><br>今天，这种嵌入生命周期的器物哲学，被转化为极简风格的家居装饰，在国际文创市场上以另一种方式延续着那乃族对生命与自然之间关系的古老理解。</p>
+    </div></div>
+  </div>
+  <div class="story-block">
+    <div class="story-bg-word">伊玛堪</div>
+    <div class="ct"><div class="story-txt reveal">
+      <div class="story-num">03</div>
+      <span class="story-tag" style="color:rgba(212,168,67,.7)">伊玛堪 · 无字民族的史书</span>
+      <div class="story-divider"></div>
+      <h3 class="story-h">没有文字的民族，<br>用歌声记录历史</h3>
+      <p class="story-p">赫哲族没有自己的文字，但有伊玛堪。一个说唱者，一堆江边篝火，一个长夜，足以将整个民族的迁徙史、战争史、神话史传递给下一代。<br><br>这种即兴且漫长的说唱形式，是族群内部的灵魂共鸣。当它被搬上舞台，加入灯光、服饰与现代舞美——它赢得了掌声，但也失去了江边篝火的温度。这个悖论，是所有非遗旅游化面临的核心张力。</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- DATA -->
+<section class="data-sec" id="dt">
+  <div class="ct">
+    <span class="sl reveal">DATA · 数据图鉴</span>
+    <h2 class="st reveal">用数字丈量<br>文化的重量</h2>
+    <p class="sb reveal">从人口规模到经济转化，从政策投入到市场反响，数据呈现非遗文旅融合的实践成效。</p>
+    <div class="data-grid">
+      <div class="dcard reveal"><p class="dcard-label">赫哲族现有人口</p><div class="dcard-big" data-count="5354">0</div><p class="dcard-sub">中国人口最少的民族之一，主要聚居黑龙江省三地</p><div class="dbar"><div class="dbar-fill" data-width="45" style="background:var(--red)"></div></div></div>
+      <div class="dcard reveal"><p class="dcard-label">那乃族现有人口</p><div class="dcard-big" data-count="11671">0</div><p class="dcard-sub">分布于俄罗斯哈巴罗夫斯克边疆区，沿阿穆尔河聚居</p><div class="dbar"><div class="dbar-fill" data-width="60" style="background:var(--ice)"></div></div></div>
+      <div class="dcard reveal"><p class="dcard-label">冰雪运动参与目标</p><div class="dcard-big">3亿</div><p class="dcard-sub">中国"三亿人参与冰雪运动"战略，为非遗体育化提供市场势能</p><div class="dbar"><div class="dbar-fill" data-width="85" style="background:var(--gold)"></div></div></div>
+      <div class="dcard reveal"><p class="dcard-label">四排乡累计投入</p><div class="dcard-big">亿+</div><p class="dcard-sub">用于少数民族特色村寨与产业项目建设，构建全域旅游格局</p><div class="dbar"><div class="dbar-fill" data-width="78" style="background:linear-gradient(90deg,var(--red),var(--gold))"></div></div></div>
+      <div class="dcard reveal"><p class="dcard-label">伊玛堪入选UNESCO</p><div class="dcard-big">2011</div><p class="dcard-sub">人类非物质文化遗产代表作名录，国际认可度持续提升</p><div class="dbar"><div class="dbar-fill" data-width="90" style="background:linear-gradient(90deg,var(--ice),var(--gold))"></div></div></div>
+      <div class="dcard reveal"><p class="dcard-label">村集体年收益</p><div class="dcard-big">百万</div><p class="dcard-sub">通过项目发包与合作运营，非遗从濒危记忆转化为创收资产</p><div class="dbar"><div class="dbar-fill" data-width="65" style="background:var(--gold)"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="map-sec" id="mp">
+  <div class="ct">
+    <span class="sl reveal">GEOGRAPHY · 地理分布</span>
+    <h2 class="st reveal">界江两岸的聚居版图</h2>
+    <div class="map-wrap reveal">
+      <div class="map-visual">
+        <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" style="background:#0a0e17">
+          <defs>
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,.04)" stroke-width="1"/></pattern>
+            <radialGradient id="gCN" cx="30%" cy="60%"><stop offset="0%" stop-color="rgba(139,26,26,.3)"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+            <radialGradient id="gRU" cx="70%" cy="35%"><stop offset="0%" stop-color="rgba(27,58,107,.3)"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#grid)"/>
+          <rect width="800" height="500" fill="url(#gCN)"/>
+          <rect width="800" height="500" fill="url(#gRU)"/>
+          <path d="M 40 370 Q 150 220 290 195 Q 390 175 430 235 Q 460 285 400 335 Q 340 390 190 415 Q 90 430 40 370Z" fill="rgba(139,26,26,.1)" stroke="rgba(192,57,43,.2)" stroke-width="1.5"/>
+          <path d="M 390 70 Q 510 50 660 95 Q 760 135 765 230 Q 755 310 655 330 Q 550 350 455 310 Q 392 278 390 205 Q 378 135 390 70Z" fill="rgba(27,58,107,.1)" stroke="rgba(27,58,107,.22)" stroke-width="1.5"/>
+          <path d="M 40 285 Q 160 258 265 248 Q 360 238 438 258 Q 530 278 635 248 Q 710 225 770 210" fill="none" stroke="rgba(168,196,216,.55)" stroke-width="2.5"/>
+          <path d="M 390 205 Q 395 280 380 368 Q 368 428 355 490" fill="none" stroke="rgba(168,196,216,.3)" stroke-width="1.5"/>
+          <path d="M 40 330 Q 130 308 215 318 Q 295 330 345 300" fill="none" stroke="rgba(168,196,196,.25)" stroke-width="1.5"/>
+          <text x="400" y="238" fill="rgba(168,196,216,.5)" font-size="11" font-family="serif" font-style="italic">黑龙江 / Amur River</text>
+          <circle cx="205" cy="300" r="7" fill="var(--red)" opacity=".9"/>
+          <circle cx="205" cy="300" r="14" fill="none" stroke="rgba(192,57,43,.35)" stroke-width="1"/>
+          <text x="222" y="297" fill="rgba(245,237,214,.8)" font-size="12" font-family="serif">同江市</text>
+          <circle cx="300" cy="278" r="5" fill="var(--red)" opacity=".8"/>
+          <circle cx="300" cy="278" r="10" fill="none" stroke="rgba(192,57,43,.3)" stroke-width="1"/>
+          <text x="315" y="275" fill="rgba(245,237,214,.7)" font-size="11" font-family="serif">饶河县</text>
+          <circle cx="360" cy="263" r="5" fill="var(--red)" opacity=".7"/>
+          <text x="375" y="260" fill="rgba(245,237,214,.65)" font-size="11" font-family="serif">抚远市</text>
+          <circle cx="565" cy="185" r="8" fill="var(--ice)" opacity=".9"/>
+          <circle cx="565" cy="185" r="16" fill="none" stroke="rgba(168,196,216,.35)" stroke-width="1"/>
+          <text x="584" y="182" fill="rgba(245,237,214,.8)" font-size="12" font-family="serif">哈巴罗夫斯克</text>
+          <circle cx="495" cy="208" r="5" fill="var(--ice)" opacity=".75"/>
+          <text x="510" y="205" fill="rgba(245,237,214,.65)" font-size="11" font-family="serif">纳纳伊村</text>
+          <text x="100" y="390" fill="rgba(192,57,43,.3)" font-size="22" font-weight="bold" font-family="serif" letter-spacing="4">中 国</text>
+          <text x="565" y="130" fill="rgba(168,196,216,.28)" font-size="18" font-weight="bold" font-family="serif" letter-spacing="3">俄罗斯</text>
+          <path d="M 390 205 Q 392 248 395 290 Q 398 332 388 374 Q 378 412 370 460" fill="none" stroke="rgba(212,168,67,.22)" stroke-width="1" stroke-dasharray="8,4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="ml-item active">
+          <div class="ml-flag"><div class="ml-pip" style="background:var(--red);box-shadow:0 0 6px var(--red)"></div><span class="ml-ctry">CHINA · 中国</span></div>
+          <p class="ml-name">同江市 · 四排赫哲族乡</p>
+          <p class="ml-desc">赫哲族非遗文旅融合的核心示范区，累计投入建设少数民族特色村寨，形成全域旅游格局，年接待游客数万人次。</p>
+        </div>
+        <div class="ml-item">
+          <div class="ml-flag"><div class="ml-pip" style="background:var(--red)"></div><span class="ml-ctry">CHINA · 中国</span></div>
+          <p class="ml-name">饶河县</p>
+          <p class="ml-desc">乌苏里江沿岸的赫哲族聚居地，以乌日贡大会和冰雪旅游为特色，传统竞技项目与现代体育旅游深度融合。</p>
+        </div>
+        <div class="ml-item">
+          <div class="ml-flag"><div class="ml-pip" style="background:var(--red)"></div><span class="ml-ctry">CHINA · 中国</span></div>
+          <p class="ml-name">抚远市</p>
+          <p class="ml-desc">中国最东端的赫哲族聚居区，东方甄选直播团队的入驻地，鱼皮工艺电商化的重要基地。</p>
+        </div>
+        <div class="ml-item">
+          <div class="ml-flag"><div class="ml-pip" style="background:var(--ice);box-shadow:0 0 6px var(--ice)"></div><span class="ml-ctry">RUSSIA · 俄罗斯</span></div>
+          <p class="ml-name">哈巴罗夫斯克边疆区</p>
+          <p class="ml-desc">那乃族主要聚居区，社区文化馆与那尼合唱团的所在地，俄罗斯社区自治传承路径的核心地带。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="cmp-sec" id="cm">
+  <div class="ct">
+    <span class="sl reveal">COMPARISON · 路径对比</span>
+    <h2 class="st reveal">效率导向 vs 存续导向：<br>两种传承哲学</h2>
+    <p class="sb reveal">本质上，这是两种治理逻辑与文化哲学在边疆非遗领域的显现，各有优势，互为补充。</p>
+    <div style="margin-top:3rem">
+      <div class="cmp-head reveal">
+        <div class="ch-cell">对比维度</div>
+        <div class="ch-cell c">🇨🇳 中国路径</div>
+        <div class="ch-cell r">🇷🇺 俄罗斯路径</div>
+      </div>
+      <div class="cmp-row reveal"><div class="cr-cell label">核心驱动逻辑</div><div class="cr-cell cv">政府主导 · 行政动员 · 平台赋能</div><div class="cr-cell rv">社区自治 · 建制传承 · 艺术职业化</div></div>
+      <div class="cmp-row reveal"><div class="cr-cell label">代表性案例</div><div class="cr-cell cv">四排赫哲族乡全域旅游开发</div><div class="cr-cell rv">那尼合唱团 · 民族文化馆体系</div></div>
+      <div class="cmp-row reveal"><div class="cr-cell label">传播媒介</div><div class="cr-cell cv">抖音直播 · 东方甄选 · 《时尚芭莎》</div><div class="cr-cell rv">学校教材 · 社区文化馆 · 日常生活</div></div>
+      <div class="cmp-row reveal"><div class="cr-cell label">产业形态</div><div class="cr-cell cv">电商 + 冰雪旅游 + 全产业链嵌入</div><div class="cr-cell rv">民俗村游览 + 剧场演出 + 工艺品</div></div>
+      <div class="cmp-row reveal"><div class="cr-cell label">非遗开发偏好</div><div class="cr-cell cv">鱼皮艺术化精细开发（双鱼纹 · 云水纹）</div><div class="cr-cell rv">桦皮结构装饰画的品牌化重塑</div></div>
+      <div class="cmp-row reveal"><div class="cr-cell label">核心优势</div><div class="cr-cell cv">市场化快 · 经济效益显著 · 传播力强</div><div class="cr-cell rv">文化主体性强 · 代际传承稳定</div></div>
+      <div class="cmp-row reveal"><div class="cr-cell label">主要挑战</div><div class="cr-cell cv">旅游同质化风险 · 文化稀释隐患</div><div class="cr-cell rv">市场转化慢 · 经济效益有限</div></div>
+      <div class="cmp-row reveal"><div class="cr-cell label">互鉴价值</div><div class="cr-cell cv">提供市场化路径与流量赋能参考</div><div class="cr-cell rv">提供文化主体性保护的建制经验</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODEL -->
+<section class="model-sec" id="mdl">
+  <div class="ct">
+    <span class="sl reveal">MODEL · 发展模型</span>
+    <h2 class="st reveal">非遗旅游双向赋能<br>五环模型</h2>
+    <p class="sb reveal">一条非遗资本化、收益普惠化、传承自觉化的内生增长路径，在四排赫哲族乡的实践中得到有力印证。</p>
+    <div class="rings">
+      <div class="ring-row" onclick="togRing(this)">
+        <div class="ring-n">①</div>
+        <div class="ring-body"><div class="ring-top"><span class="ring-title">文化内核</span><span class="ring-badge">CULTURAL CORE</span></div><div class="ring-desc">以赫哲那乃非遗为核心，确保技艺、叙事与仪式的真实性。在文旅开发中守护文化基因不被稀释——这是产品独特性的唯一来源，也是区别于普通民俗旅游的根本所在。文化主体性的固守，是整个模型的基础与灵魂。</div></div>
+      </div>
+      <div class="ring-row" onclick="togRing(this)">
+        <div class="ring-n">②</div>
+        <div class="ring-body"><div class="ring-top"><span class="ring-title">体验场景</span><span class="ring-badge">EXPERIENCE DESIGN</span></div><div class="ring-desc">通过开江节、乌日贡等传统节庆，结合非遗工坊、研学基地以及冰雪体育活动，将抽象的文化转化为游客可感知、可参与、可带走的沉浸式交互场景，实现从观赏到身体参与的范式升级。</div></div>
+      </div>
+      <div class="ring-row" onclick="togRing(this)">
+        <div class="ring-n">③</div>
+        <div class="ring-body"><div class="ring-top"><span class="ring-title">产业协同</span><span class="ring-badge">INDUSTRY SYNERGY</span></div><div class="ring-desc">将交通、住宿、餐饮、渔业、手工艺与演艺纳入统一产业链，依托政策红利实现全链条整合，形成冰雪体育·民族文化·旅游服务的复合型产业集群，以产业化效率驱动非遗的规模化传播。</div></div>
+      </div>
+      <div class="ring-row" onclick="togRing(this)">
+        <div class="ring-n">④</div>
+        <div class="ring-body"><div class="ring-top"><span class="ring-title">收益回流</span><span class="ring-badge">COMMUNITY BENEFIT</span></div><div class="ring-desc">建立村集体、传承人与企业的分账机制，保障社区收益，确保非遗传承人与当地居民成为旅游开发的首要受益者。当非遗从濒危技艺变成创收资本时，族群内部的保护动力便由外部要求转变为内生自觉。</div></div>
+      </div>
+      <div class="ring-row" onclick="togRing(this)">
+        <div class="ring-n">⑤</div>
+        <div class="ring-body"><div class="ring-top"><span class="ring-title">传承再生产</span><span class="ring-badge">CULTURAL RENEWAL</span></div><div class="ring-desc">旅游收益反哺文化保护，通过数字化档案、非遗进校园以及职业化认证培训，确保非遗技艺在市场环境下具备自我造血与代际延续的能力，形成可持续的文化生态闭环，实现传承的代际自觉。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEDIA -->
+<section class="media-sec" id="med">
+  <div class="ct">
+    <span class="sl reveal">MEDIA · 传播生态</span>
+    <h2 class="st reveal">从江边篝火<br>到全网流量</h2>
+    <p class="sb reveal">自媒体时代，非遗的生命力在很大程度上取决于其在虚拟空间的"被看见"程度。中国路径已构建起多层次的数字传播矩阵。</p>
+    <div class="media-grid">
+      <div class="mcard reveal">
+        <span class="mcard-icon">📱</span>
+        <h4 class="mcard-title">短视频与直播电商</h4>
+        <p class="mcard-desc">抖音、快手等平台的鱼皮画直播间直接搭建了从文化展示到电商交易的通路，东方甄选走进抚远后，单次直播将赫哲族文化推送给数百万观众，开创了非遗电商化的新范式，解决了非遗产品拓展市场受阻的难题。</p>
+        <div class="mcard-examples"><span class="mex">抖音直播</span><span class="mex">东方甄选</span><span class="mex">鱼皮画直播间</span></div>
+      </div>
+      <div class="mcard reveal">
+        <span class="mcard-icon">📰</span>
+        <h4 class="mcard-title">主流媒体 · 时尚跨界</h4>
+        <p class="mcard-desc">《时尚芭莎》对鱼皮衣进行艺术化拍摄，实现民族元素在视觉层面的破局，突破传统非遗传播的圈层壁垒，让赫哲文化进入时尚消费场域，触达更广泛的年轻受众群体。</p>
+        <div class="mcard-examples"><span class="mex">《时尚芭莎》</span><span class="mex">文旅中国</span><span class="mex">黑龙江文旅厅</span></div>
+      </div>
+      <div class="mcard reveal">
+        <span class="mcard-icon">🔬</span>
+        <h4 class="mcard-title">科普博主 · 知识传播</h4>
+        <p class="mcard-desc">专业科普博主深度挖掘赫哲刺绣、伊玛堪考古等细节，将高门槛的民族学知识转化为大众可消费的内容，构建起从专业研究到大众传播的知识转化路径，形成文化科普的长尾传播效应。</p>
+        <div class="mcard-examples"><span class="mex">B站科普</span><span class="mex">知识博主</span><span class="mex">纪录片</span></div>
+      </div>
+      <div class="mcard reveal">
+        <span class="mcard-icon">🌐</span>
+        <h4 class="mcard-title">跨境数字协作</h4>
+        <p class="mcard-desc">构建跨界民族数字化文旅共同体，整合中俄两国自媒体资源，打破数字孤岛。那乃族那尼合唱团歌曲短视频在社交媒体的传播，展现了俄罗斯侧的数字传播潜力与跨境合作空间。</p>
+        <div class="mcard-examples"><span class="mex">中俄联合传播</span><span class="mex">跨境电商</span><span class="mex">文创合作</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<section class="conc-sec" id="conc">
+  <div class="ct" style="text-align:center">
+    <span class="sl reveal" style="display:block;text-align:center">CONCLUSION · 结论</span>
+    <h2 class="st reveal" style="text-align:center">活态传承，<br>边疆振兴</h2>
+    <p class="conc-txt reveal">赫哲族与那乃族非遗的活态传承，不应被视为单纯的文化保护问题，而是<span class="gold">跨境区域发展的内生性动力</span>。通过文旅融合与产业协同，可以在尊重文化主体性的前提下，将非遗资源转化为推动边疆经济与社区振兴的增长极。<br><br>
+    中俄两侧差异化的治理路径在双向赋能模型中实现功能对冲——<span class="red">中国侧侧重产业协同与收益回流的效率</span>，<span class="ice">俄罗斯侧侧重文化内核与传承再生产的建制</span>，最终构建起一个可持续的文化生态闭环。<br><br>
+    当一条鱼皮的纹路，既是江神的馈赠，又是直播间里的爆款文创；当一首伊玛堪，既是无文字民族的史书，又是联合国的世界遗产——这个民族，就找到了在现代世界里<span class="gold">活着的方式</span>。</p>
+    <button class="conc-cta reveal" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 回到顶部</button>
+  </div>
+</section>
+
+<footer>
+  <div class="ft-grid">
+    <div>
+      <p class="ft-name"><span class="cn">赫哲</span><span class="sep"> · </span><span class="ru">那乃</span></p>
+      <p class="ft-sub">界江两岸的活态遗产</p>
+      <p class="ft-desc">本页面基于《文旅融合视角下赫哲那乃非遗的活态传承与旅游经济协同发展研究》，以非遗科普为目的进行可视化呈现，致力于让更多人了解这一跨境民族的珍贵文化遗产。</p>
+    </div>
+    <div>
+      <p class="ft-head">页面导航</p>
+      <ul class="ft-links">
+        <li onclick="goTo('tl')">历史脉络</li><li onclick="goTo('pp')">民族溯源</li>
+        <li onclick="goTo('ht')">非遗谱系</li><li onclick="goTo('st')">文化故事</li>
+        <li onclick="goTo('mp')">地理分布</li><li onclick="goTo('cm')">中俄对比</li>
+        <li onclick="goTo('mdl')">发展模型</li><li onclick="goTo('med')">传播生态</li>
+      </ul>
+    </div>
+    <div>
+      <p class="ft-head">研究信息</p>
+      <ul class="ft-links">
+        <li>作者：于露</li><li>机构：黑龙江大学</li>
+        <li>专业：俄语</li><li>类型：省级创新创业训练课题</li>
+        <li>关键词：赫哲族 · 那乃族</li>
+        <li>领域：文旅融合 · 非物质文化遗产</li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <span>赫哲 · 那乃 — 界江两岸的活态遗产</span>
+    <span>黑龙江大学 · 大学生创新创业训练项目</span>
+  </div>
+</footer>
+
+<script>
+/* LOADING */
+window.addEventListener('load', () => {
+  const lf=document.getElementById('lf'),lp=document.getElementById('lp'),ld=document.getElementById('loading');
+  let p=0;
+  const iv=setInterval(()=>{
+    p=Math.min(p+Math.random()*20,100);
+    lf.style.width=p+'%'; lp.textContent=Math.floor(p)+'%';
+    if(p>=100){clearInterval(iv);setTimeout(()=>ld.classList.add('hide'),500);}
+  },70);
+});
+
+/* PARTICLES */
+const pc=document.getElementById('particles');
+['rgba(212,168,67,','rgba(192,57,43,','rgba(168,196,216,'].forEach(col=>{
+  for(let i=0;i<8;i++){
+    const p=document.createElement('div'); p.className='particle';
+    const s=Math.random()*2+1, op=(Math.random()*.12+.03).toFixed(2);
+    p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${col}${op});animation-duration:${Math.random()*18+12}s;animation-delay:${Math.random()*12}s`;
+    pc.appendChild(p);
+  }
+});
+
+/* CURSOR */
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=-100,my=-100,rx=-100,ry=-100;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function anim(){
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  curR.style.left=rx+'px'; curR.style.top=ry+'px';
+  requestAnimationFrame(anim);
+})();
+document.querySelectorAll('a,button,.hcard,.ring-row,.mcard,.ml-item,.dcard,.pcard').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.classList.add('h');curR.classList.add('h');});
+  el.addEventListener('mouseleave',()=>{cur.classList.remove('h');curR.classList.remove('h');});
+});
+
+/* NAV SCROLL */
+const nav=document.getElementById('nav'), prog=document.getElementById('navProg');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('sc',scrollY>60);
+  prog.style.width=(scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%';
+  updateDots();
+});
+
+/* REVEAL */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('vis'),60);io.unobserve(e.target);}});
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* DATA BARS + COUNTERS */
+const dObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.dbar-fill').forEach(b=>{setTimeout(()=>b.style.width=b.dataset.width+'%',200);});
+      e.target.querySelectorAll('.dcard-big[data-count]').forEach(el=>{
+        const tgt=parseInt(el.dataset.count); let c=0;
+        const step=Math.ceil(tgt/60);
+        const iv=setInterval(()=>{c=Math.min(c+step,tgt);el.textContent=c.toLocaleString();if(c>=tgt)clearInterval(iv);},25);
+      });
+      dObs.unobserve(e.target);
+    }
+  });
+},{threshold:.2});
+const dSec=document.querySelector('.data-sec');
+if(dSec)dObs.observe(dSec);
+
+/* TABS */
+function swTab(id,btn){
+  document.querySelectorAll('.htab').forEach(b=>b.classList.remove('ac'));
+  btn.classList.add('ac');
+  document.querySelectorAll('.hpanel').forEach(p=>p.classList.remove('ac'));
+  document.getElementById('tab-'+id).classList.add('ac');
+}
+
+/* ACCORDION */
+function togRing(row){
+  const was=row.classList.contains('op');
+  document.querySelectorAll('.ring-row').forEach(r=>r.classList.remove('op'));
+  if(!was)row.classList.add('op');
+}
+
+/* SCROLL TO */
+function goTo(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+
+/* PAGE TRANSITION */
+function doTransition(fn){
+  const pt=document.getElementById('pt');
+  pt.classList.add('in');
+  setTimeout(()=>{fn();pt.classList.remove('in');pt.classList.add('out');setTimeout(()=>pt.classList.remove('out'),700);},480);
+}
+document.querySelectorAll('.nav-links a').forEach(link=>{
+  link.addEventListener('click',e=>{
+    e.preventDefault();
+    const t=link.getAttribute('href').replace('#','');
+    doTransition(()=>goTo(t));
+  });
+});
+
+/* DOT NAV */
+const secIds=['hero','tl','pp','ht','st','dt','mp','cm','mdl','med'];
+const dots=document.querySelectorAll('.dn-dot');
+dots.forEach((dot,i)=>{
+  dot.addEventListener('click',()=>doTransition(()=>goTo(secIds[i])));
+});
+function updateDots(){
+  let active=0;
+  secIds.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(el&&el.getBoundingClientRect().top<window.innerHeight*.5)active=i;
+  });
+  dots.forEach((d,i)=>d.classList.toggle('active',i===active));
+}
+
+/* PARALLAX WORDS */
+window.addEventListener('scroll',()=>{
+  document.querySelectorAll('.story-bg-word').forEach(el=>{
+    const block=el.closest('.story-block');
+    if(!block)return;
+    const rect=block.getBoundingClientRect();
+    const speed=parseFloat(el.dataset.speed)||.2;
+    el.style.transform=`translateY(${(window.innerHeight/2-rect.top)*speed}px)`;
+  });
+},{ passive:true });
+
+/* MAP LEGEND */
+document.querySelectorAll('.ml-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('.ml-item').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
